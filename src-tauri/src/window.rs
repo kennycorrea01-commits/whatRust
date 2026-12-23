@@ -66,6 +66,10 @@ const UPSELL_JS: &str = include_str!("../resources/upsell.js");
 #[cfg(windows)]
 pub(crate) const PRIVACY_PANEL_JS: &str =
     "window.__whatrustPrivacy&&window.__whatrustPrivacy.panel()";
+/// Collapses (or expands) the chat list in an account page (chatlist.js).
+#[cfg(windows)]
+pub(crate) const CHAT_LIST_JS: &str =
+    "window.__whatrustChatList&&window.__whatrustChatList.toggle()";
 /// Linux only: makes attaching a video work on WebKitGTK (see the file header).
 const MEDIA_JS: &str = if cfg!(target_os = "linux") {
     include_str!("../resources/media.js")
@@ -168,6 +172,7 @@ macro_rules! account_webview {
             })
             .initialization_script(MEDIA_JS)
             .initialization_script(include_str!("../resources/privacy.js"))
+            .initialization_script(include_str!("../resources/chatlist.js"))
             .initialization_script(if crate::settings::load($app).hide_app_banner {
                 UPSELL_JS
             } else {
@@ -1874,6 +1879,7 @@ fn enable_media_windows(webview: tauri::webview::PlatformWebview, app: AppHandle
         // privacy panel's own keydown listener never saw it on Windows and the
         // print dialog opened instead. Claim the combination here and open the
         // panel ourselves; every other accelerator keeps its normal behaviour.
+        // Ctrl+Shift+L (collapse the chat list) is claimed the same way.
         let keys_app = app.clone();
         let keys_label = label.clone();
         let keys = webview2_com::AcceleratorKeyPressedEventHandler::create(Box::new(
@@ -1884,8 +1890,14 @@ fn enable_media_windows(webview: tauri::webview::PlatformWebview, app: AppHandle
                 let mut vk = 0u32;
                 args.VirtualKey(&mut vk)?;
                 let held = |k: u16| GetKeyState(k as i32) < 0;
+                let script = if vk == u32::from(b'P') {
+                    PRIVACY_PANEL_JS
+                } else if vk == u32::from(b'L') {
+                    CHAT_LIST_JS
+                } else {
+                    return Ok(());
+                };
                 if kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN
-                    && vk == u32::from(b'P')
                     && held(VK_CONTROL.0)
                     && held(VK_SHIFT.0)
                     && !held(VK_MENU.0)
@@ -1896,7 +1908,7 @@ fn enable_media_windows(webview: tauri::webview::PlatformWebview, app: AppHandle
                     // A held key repeats; toggle once per press.
                     if !status.WasKeyDown.as_bool() {
                         if let Some(v) = keys_app.get_webview(&keys_label) {
-                            let _ = v.eval(PRIVACY_PANEL_JS);
+                            let _ = v.eval(script);
                         }
                     }
                 }

@@ -316,11 +316,15 @@ fn install_menu(app: &AppHandle, w: &Window) -> tauri::Result<()> {
     // Issue #80: a visible way to the privacy blur panel besides Ctrl+Shift+P.
     let privacy =
         MenuItemBuilder::with_id("app.privacy", tr("Desfoque de privacidade…")).build(app)?;
+    let chat_list =
+        MenuItemBuilder::with_id("app.chatlist", tr("Recolher lista de conversas")).build(app)?;
     let reload = MenuItemBuilder::with_id("app.reload", tr("Recarregar conta")).build(app)?;
     let lock = MenuItemBuilder::with_id("app.lock", tr("Bloquear")).build(app)?;
     let quit = MenuItemBuilder::with_id("app.quit", tr("Sair do whatRust")).build(app)?;
     let submenu = SubmenuBuilder::new(app, "whatRust")
-        .items(&[&accounts, &settings, &back, &privacy, &reload, &lock, &quit])
+        .items(&[
+            &accounts, &settings, &back, &privacy, &chat_list, &reload, &lock, &quit,
+        ])
         .build()?;
     let menu = MenuBuilder::new(app).item(&submenu).build()?;
     w.set_menu(menu)?;
@@ -338,11 +342,12 @@ fn install_menu(app: &AppHandle, w: &Window) -> tauri::Result<()> {
                     if id=="app.accounts" { if let Some(v)=a.get_webview("settings") { let _=v.eval("window.dispatchEvent(new HashChangeEvent('hashchange'));document.querySelector('a[href=\"#sec-contas\"]').click()"); } }
                 },
                 "app.back"=>close_panel(&a),
-                "app.privacy"=> {
+                "app.privacy" | "app.chatlist" => {
                     if crate::lock::is_unlocked(&a) {
                         close_panel(&a);
+                        let script=if id=="app.privacy" { crate::window::PRIVACY_PANEL_JS } else { crate::window::CHAT_LIST_JS };
                         if let Some(label)=selected(&a,&parent) {
-                            if let Some(v)=a.get_webview(&label) { let _=v.eval(crate::window::PRIVACY_PANEL_JS); }
+                            if let Some(v)=a.get_webview(&label) { let _=v.eval(script); }
                         }
                     }
                 },

@@ -90,6 +90,7 @@ The official WhatsApp Desktop app is built on Electron, which packs an entire Ch
 - **Notification sound toggle** — silence WhatsApp's message alert tones and the native toast sound in Settings → Notifications; calls still ring
 - **Do not disturb** — no whatRust notifications between a start and an end time you choose (it may cross midnight); messages still arrive (Settings → Notifications)
 - **Display size** — a Smaller / Small / Default / Big page zoom in Settings, so the chat list stops crowding out the conversation on a high-DPI screen
+- **Collapsible chat list** — shrink the chat list to a strip of profile pictures (with unread counts) with `Ctrl+Shift+L` (`⌘+Shift+L` on macOS) or the small handle on its edge; do it again to bring the list, search and filters back. Off by default and remembered per account
 - **Custom download folder** — pick where downloads are saved in Settings → Appearance, or reset to the system Downloads folder. A folder that disappears or stops being writable falls back to Downloads. On Windows the Save As dialog opens in that folder. In the Flatpak the folder is chosen through the desktop portal (needs `xdg-desktop-portal`)
 - **Custom app icon** — choose a square PNG (32–1024 px, up to 5 MB) as the app icon in Settings → Appearance: Dock icon on macOS (the unread badge still shows on top), window and taskbar icons on Windows, window icon on Linux X11 (Wayland compositors use the `.desktop` icon, so it does not change there). The tray / menu-bar icon stays as is, and the icon is app-wide, not per account
 - **Persistent login** — scan the QR code once, stay signed in across restarts
@@ -102,7 +103,7 @@ The official WhatsApp Desktop app is built on Electron, which packs an entire Ch
 - **Launch at startup** (auto-start), optional
 - **Global keyboard shortcut** to show/hide the window (default `Ctrl/Cmd+Shift+W`; record your own by pressing the keys in Settings). On **Wayland**, bind `whatrust --toggle` to a system shortcut instead — see the FAQ.
 - **Proxy** — route all account traffic through a SOCKS5 or HTTP proxy (Settings → Network; see the FAQ)
-- **Automatic updates** — whatRust checks GitHub for a newer release shortly after start and every 6 hours, tells you, and installs it after checking its SHA-256 (Settings → Updates; see the FAQ). Turn it off in Settings → Updates
+- **Automatic updates** — whatRust checks GitHub for a newer release shortly after start and every 6 hours, tells you, and installs it after checking its SHA-256 (Settings → Updates; see the FAQ). Off by default in this fork, because upstream releases do not have the collapsible chat list
 - **Single instance** — relaunching focuses the running window; `whatrust --toggle` from a second launch shows/hides it
 - **Remembers window size and position**
 - **Controls in WhatsApp's header are optional** — on Windows and in the one-window mode, turn off *whatRust controls in WhatsApp's header* to leave the page exactly as WhatsApp draws it; the account switcher and Settings stay reachable from the window's menu and the tray (Settings → Appearance, applies after a restart)
@@ -268,7 +269,7 @@ Yes. Open **Settings → Network**, pick **SOCKS5** or **HTTP**, enter the host 
 
 ### Does whatRust update itself? What does it send?
 
-Yes, by default. A minute after start and then every 6 hours, whatRust asks `api.github.com` for the latest published release of `karem505/whatRust` (one anonymous request that sends only a `whatRust/<version>` User-Agent, no account, identifiers or usage data). If there is a newer version you get a notification (on Windows clicking it opens the page), an **Update to X.Y.Z** item in the tray menu, and **Settings → Updates** shows the release notes with **Download and install**. Files are downloaded from `github.com` and checked against the `SHA256SUMS` published with the release before anything is replaced or started; a mismatch, or a release without `SHA256SUMS`, is refused and the installed copy stays as it is.
+Not by default in this fork: the releases come from the original project and would remove the collapsible chat list. If you turn it on in **Settings → Updates**, a minute after start and then every 6 hours, whatRust asks `api.github.com` for the latest published release of `karem505/whatRust` (one anonymous request that sends only a `whatRust/<version>` User-Agent, no account, identifiers or usage data). If there is a newer version you get a notification (on Windows clicking it opens the page), an **Update to X.Y.Z** item in the tray menu, and **Settings → Updates** shows the release notes with **Download and install**. Files are downloaded from `github.com` and checked against the `SHA256SUMS` published with the release before anything is replaced or started; a mismatch, or a release without `SHA256SUMS`, is refused and the installed copy stays as it is.
 
 How it installs depends on how you installed whatRust:
 
@@ -282,7 +283,7 @@ How it installs depends on how you installed whatRust:
 | Flatpak | the verified bundle is saved to Downloads and opened in your software center (the sandbox cannot update itself), or run `curl -fsSL https://raw.githubusercontent.com/karem505/whatRust/master/install-flatpak.sh \| sh` |
 | built from source | only reported |
 
-To turn it off, untick **Check for updates automatically** in **Settings → Updates** (the **Check now** button still works). **Install updates automatically** only applies where no password is needed; untick it to be asked first. Versions 0.6.10 and older do not have the updater: install the newest release by hand once.
+To turn it off again, untick **Check for updates automatically** in **Settings → Updates** (the **Check now** button still works). **Install updates automatically** only applies where no password is needed; untick it to be asked first. Versions 0.6.10 and older do not have the updater: install the newest release by hand once.
 
 ### Windows Defender or VirusTotal flags the `.exe` installer
 The Windows installers are not code-signed yet. Some antivirus engines flag unsigned NSIS installers (the `.exe`) by heuristics, while the `.msi`, with the same app inside, usually comes out clean ([#70](https://github.com/karem505/whatRust/issues/70), thanks @Iruhan21). Every release file is built on GitHub's public CI ([`release.yml`](.github/workflows/release.yml), logs on the Actions tab), and every release carries a `SHA256SUMS` file: if your download's SHA-256 matches, it is exactly the file CI built. If your antivirus blocks the `.exe`, use the `.msi` (x64).

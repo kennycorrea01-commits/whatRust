@@ -323,6 +323,7 @@ static EN_TABLE: &[(&str, &str)] = &[
     ("Configurações do whatRust", "whatRust settings"),
     ("Voltar ao WhatsApp", "Back to WhatsApp"),
     ("Desfoque de privacidade…", "Privacy blur…"),
+    ("Recolher lista de conversas", "Collapse chat list"),
     ("Recarregar conta", "Reload account"),
     ("Sair do whatRust", "Quit whatRust"),
     // updates

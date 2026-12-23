@@ -62,11 +62,12 @@ pub struct Settings {
     pub proxy_host: String,
     pub proxy_port: u32,
     /// Look for a newer release on GitHub shortly after start and every six
-    /// hours (api.github.com). On by default.
+    /// hours (api.github.com). Off by default in this fork: upstream releases do
+    /// not have the collapsible chat list, so installing one would remove it.
     pub auto_update_check: bool,
     /// Download and install a newer release without asking, where that needs no
     /// password (AppImage, macOS app: replaced in place; Windows: downloaded and
-    /// verified, installed on a click). On by default; never for .deb or Flatpak.
+    /// verified, installed on a click). Off by default in this fork; never for .deb or Flatpak.
     pub auto_update_install: bool,
     /// Linux: window title bar. `auto` hides it on tiling window managers
     /// (Hyprland, Sway, i3, ...) where the compositor draws none and GTK's
@@ -136,8 +137,8 @@ impl Default for Settings {
             proxy_mode: crate::proxy::MODE_OFF.to_string(),
             proxy_host: String::new(),
             proxy_port: 0,
-            auto_update_check: true,
-            auto_update_install: true,
+            auto_update_check: false,
+            auto_update_install: false,
             title_bar: crate::decorations::AUTO.to_string(),
             theme: crate::theme::SYSTEM.to_string(),
             rendering: RENDERING_AUTO.to_string(),

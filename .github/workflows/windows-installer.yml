@@ -1,0 +1,44 @@
+# Builds the unsigned Windows x64 installer of this fork and keeps it as a run
+# artifact. Publishes nothing.
+name: windows-installer
+on:
+  push:
+    branches: ["feat/collapse-chat-list"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          components: clippy
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: "./src-tauri -> target"
+      - name: Chat list script tests
+        run: node --test src-tauri/resources/chatlist.test.mjs
+      - name: cargo clippy
+        working-directory: src-tauri
+        run: cargo clippy --locked -- -D warnings
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: Build the installer
+        run: npx --yes @tauri-apps/cli@^2 build --bundles nsis
+      - name: Checksum
+        run: cd src-tauri/target/release/bundle/nsis && sha256sum *.exe | tee SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: whatrust-windows-installer
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/SHA256SUMS
+          if-no-files-found: error

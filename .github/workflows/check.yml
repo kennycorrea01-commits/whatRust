@@ -81,6 +81,8 @@ jobs:
 
       - name: privacy blur tests
         run: node --test src-tauri/resources/privacy.test.mjs
+      - name: collapsible chat list tests
+        run: node --test src-tauri/resources/chatlist.test.mjs
       - name: app-banner hook tests
         run: node --test src-tauri/resources/upsell.test.mjs
 
